@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planejador de coreografias</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOPO -->
+  <header class="topo">
+    <h1>Planejador de coreografias</h1>
+    <p>Coreografia sem título</p>
+  </header>
+
+  <!-- PAINEL LATERAL: cadastro de bailarinos -->
+  <aside class="lateral" aria-label="Bailarinos">
+    <h2>Bailarinos</h2>
+
+    <!-- Ainda não faz nada: o JavaScript vem nas próximas semanas -->
+    <form class="form-bailarino">
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" name="nome" placeholder="Ex.: Ana">
+
+      <label for="cor">Cor no palco</label>
+      <input type="color" id="cor" name="cor" value="#f0728f">
+
+      <button type="submit">Adicionar bailarino</button>
+    </form>
+
+    <!-- Lista de exemplo (fixa, só para ver o visual) -->
+    <ul class="lista-bailarinos">
+      <li style="--cor: #f0728f"><span class="bolinha"></span>Ana</li>
+      <li style="--cor: #5ec8e5"><span class="bolinha"></span>Bruno</li>
+      <li style="--cor: #f5c451"><span class="bolinha"></span>Carla</li>
+      <li style="--cor: #8fd694"><span class="bolinha"></span>Diego</li>
+    </ul>
+  </aside>
+
+  <!-- ÁREA CENTRAL: palco visto de cima -->
+  <main class="area-palco">
+    <div class="palco-completo">
+
+      <div class="coxia coxia-esquerda"><span>Coxia esquerda</span></div>
+
+      <div class="palco" role="group" aria-label="Palco visto de cima">
+        <span class="rotulo rotulo-fundo">Fundo</span>
+        <span class="rotulo rotulo-centro">Centro</span>
+
+        <!-- Bailarinos de exemplo. A posição (left/top) é colocada pelo script.js, a partir dos dados da cena -->
+        <div class="marca" data-id="b1" style="--cor: #f0728f">A</div>
+        <div class="marca" data-id="b2" style="--cor: #5ec8e5">B</div>
+        <div class="marca" data-id="b3" style="--cor: #f5c451">C</div>
+        <div class="marca" data-id="b4" style="--cor: #8fd694">D</div>
+      </div>
+
+      <div class="coxia coxia-direita"><span>Coxia direita</span></div>
+
+      <div class="plateia"><span>Plateia</span></div>
+
+    </div>
+  </main>
+
+  <!-- BARRA INFERIOR: cenas -->
+  <footer class="barra-cenas">
+    <h2>Cenas</h2>
+    <!-- Os botões de cena são criados pelo script.js a partir dos dados -->
+    <ol class="lista-cenas"></ol>
+    <button class="nova-cena" type="button">+ Nova cena</button>
+    <button class="botao-play" type="button">Transição / Play</button>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

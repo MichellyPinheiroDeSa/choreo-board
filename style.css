@@ -1,0 +1,408 @@
+/* ==========================================================
+   1. VARIÁVEIS (cores e medidas reutilizáveis)
+   Mudou uma cor aqui? Muda no site inteiro.
+   ========================================================== */
+:root {
+  --fundo: #14121c;
+  --painel: #1e1b2b;
+  --borda: #342f47;
+  --texto: #ece9f5;
+  --texto-suave: #9d98b3;
+  --destaque: #f0728f;
+
+  --piso-palco: #2a2236;
+  --linha-palco: #4a4060;
+  --coxia: #181523;
+
+  --raio: 10px;
+  --espaco: 16px;
+}
+
+/* ==========================================================
+   2. BASE (reset simples e estilos globais)
+   ========================================================== */
+* {
+  box-sizing: border-box; /* padding e borda entram na largura */
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+
+  /* A página ocupa exatamente a altura da tela e não rola */
+  height: 100vh;
+  height: 100dvh; /* versão que respeita a barra do navegador no celular */
+  overflow: hidden;
+
+  /* Layout geral da página com CSS Grid.
+     minmax(0, 1fr) deixa a linha do meio encolher em vez de empurrar a barra de cenas para fora. */
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "topo   topo"
+    "lateral palco"
+    "cenas  cenas";
+}
+
+h1 { font-size: 1.15rem; font-weight: 600; }
+h2 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+
+/* Foco visível para quem navega pelo teclado */
+:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   3. TOPO
+   ========================================================== */
+.topo {
+  grid-area: topo;
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco);
+  padding: 14px 20px;
+  background: var(--painel);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo p {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ==========================================================
+   4. PAINEL LATERAL (cadastro de bailarinos)
+   ========================================================== */
+.lateral {
+  grid-area: lateral;
+  min-height: 0;
+  overflow-y: auto; /* se a lista crescer, só o painel rola */
+  padding: 20px;
+  background: var(--painel);
+  border-right: 1px solid var(--borda);
+}
+
+.form-bailarino {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.form-bailarino label {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.form-bailarino input[type="text"] {
+  padding: 10px 12px;
+  background: var(--fundo);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font: inherit;
+}
+
+.form-bailarino input[type="color"] {
+  width: 100%;
+  height: 40px;
+  padding: 2px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.form-bailarino button {
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--destaque);
+  color: #2a0d16;
+  border: none;
+  border-radius: var(--raio);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-bailarino button:hover {
+  filter: brightness(1.1);
+}
+
+/* Lista de bailarinos: cada item usa a variável --cor definida no HTML */
+.lista-bailarinos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lista-bailarinos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.bolinha {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+/* ==========================================================
+   5. ÁREA CENTRAL (onde fica o palco)
+   ========================================================== */
+.area-palco {
+  grid-area: palco;
+  min-height: 0;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  container-type: size; /* permite usar cqw/cqh: % do tamanho desta área */
+}
+
+/* Moldura inteira: coxias + palco + plateia */
+.palco-completo {
+  width: min(100%, 880px); /* valor reserva para navegadores antigos */
+  /* O palco usa a maior largura que cabe na largura E na altura da área central, mantendo a proporção 9:5 */
+  width: min(100cqw, 100cqh * 1.8);
+  aspect-ratio: 9 / 5;
+  display: grid;
+  grid-template-columns: 11% 1fr 11%;
+  grid-template-rows: 1fr 12%;
+  grid-template-areas:
+    "coxia-e palco coxia-d"
+    "plateia plateia plateia";
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+/* ==========================================================
+   6. PALCO 2D
+   ========================================================== */
+.palco {
+  grid-area: palco;
+  position: relative; /* referência para posicionar os bailarinos */
+  background: var(--piso-palco);
+}
+
+/* Linha vertical do centro do palco */
+.palco::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--linha-palco);
+  pointer-events: none; /* o mouse "atravessa" a linha */
+}
+
+/* Linha horizontal do centro do palco */
+.palco::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--linha-palco);
+  pointer-events: none;
+}
+
+.rotulo {
+  position: absolute;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.rotulo-fundo {
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.rotulo-centro {
+  top: calc(50% + 6px);
+  left: calc(50% + 8px);
+}
+
+/* Marca de cada bailarino no palco */
+.marca {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%); /* centraliza a bolinha no ponto */
+  background: var(--cor);
+  color: #1a1424;
+  font-weight: 700;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+  z-index: 1;          /* fica acima das linhas do palco */
+  cursor: grab;
+  user-select: none;   /* evita selecionar a letra ao arrastar */
+}
+
+/* Classe adicionada pelo JavaScript enquanto a bolinha é arrastada */
+.marca.arrastando {
+  cursor: grabbing;
+  z-index: 2;          /* passa por cima das outras bolinhas */
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================
+   7. COXIAS E PLATEIA
+   ========================================================== */
+.coxia,
+.plateia {
+  display: grid;
+  place-items: center;
+  background: var(--coxia);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.coxia-esquerda { grid-area: coxia-e; border-right: 1px solid var(--borda); }
+.coxia-direita  { grid-area: coxia-d; border-left: 1px solid var(--borda); }
+.plateia        { grid-area: plateia; border-top: 1px solid var(--borda); }
+
+/* Escreve "Coxia esquerda/direita" na vertical para caber na faixa */
+.coxia span {
+  writing-mode: vertical-rl;
+}
+
+/* ==========================================================
+   8. BARRA INFERIOR (cenas)
+   ========================================================== */
+.barra-cenas {
+  grid-area: cenas;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco);
+  padding: 10px 20px;
+  background: var(--painel);
+  border-top: 1px solid var(--borda);
+}
+
+.barra-cenas h2 {
+  margin-bottom: 0;
+}
+
+.lista-cenas {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  min-width: 0;      /* permite a lista encolher dentro do flex */
+  overflow-x: auto;  /* se tiver muitas cenas, só a lista rola para o lado */
+  padding: 3px;      /* espaço para o contorno de foco não ser cortado */
+}
+
+.cena,
+.nova-cena {
+  padding: 8px 16px;
+  background: var(--fundo);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.cena:hover,
+.nova-cena:hover {
+  border-color: var(--texto-suave);
+}
+
+/* Cena selecionada */
+.cena.ativa {
+  border-color: var(--destaque);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+}
+
+.nova-cena {
+  color: var(--texto-suave);
+  border-style: dashed;
+}
+
+/* ==========================================================
+   9. BOTÃO PLAY E ANIMAÇÃO
+   ========================================================== */
+.botao-play {
+  margin-left: auto; /* empurra o botão para a direita da barra */
+  flex-shrink: 0;
+  padding: 8px 16px;
+  background: var(--destaque);
+  color: #2a0d16;
+  border: none;
+  border-radius: var(--raio);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botao-play:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* Desativado na última cena ou durante a animação */
+.botao-play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* O JavaScript coloca .animando no palco só durante a transição.
+   Assim as bolinhas deslizam até a nova posição, e o arrastar com o
+   mouse (sem essa classe) continua instantâneo. */
+.palco.animando .marca {
+  transition:
+    left var(--duracao, 1000ms) ease-in-out,
+    top var(--duracao, 1000ms) ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palco.animando .marca { transition: none; }
+}
+
+/* ==========================================================
+   10. RESPONSIVO (telas menores que 800px)
+   Troca o grid de duas colunas por uma só.
+   ========================================================== */
+@media (max-width: 800px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto; /* em telas pequenas as áreas empilham e a página rola */
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "topo"
+      "lateral"
+      "palco"
+      "cenas";
+  }
+
+  .lateral {
+    border-right: none;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .area-palco {
+    height: 60vh; /* sem altura definida o container do palco encolheria a zero */
+  }
+}
